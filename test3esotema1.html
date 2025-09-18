@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Química: Mezclas y Disoluciones</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .btn {
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+        .option-btn {
+            border: 2px solid #e5e7eb;
+        }
+        .option-btn:hover {
+            border-color: #00796b;
+            background-color: #e0f2f1;
+        }
+        .option-btn.selected {
+            border-color: #004d40;
+            background-color: #b2dfdb;
+            color: #004d40;
+        }
+        .option-btn.correct {
+            border-color: #16a34a;
+            background-color: #dcfce7;
+            color: #14532d;
+        }
+        .option-btn.incorrect {
+            border-color: #dc2626;
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .progress-bar-container {
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background-color: #00796b;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+
+    <main id="quiz-container" class="w-full max-w-4xl">
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="card text-center p-8 md:p-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Test de Química: Mezclas y Disoluciones</h1>
+            <p class="text-gray-600 text-lg mb-8">¡Pon a prueba tus conocimientos! Elige una sección para empezar.</p>
+            <div id="section-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Los botones de sección se generarán aquí -->
+            </div>
+        </div>
+
+        <!-- Pantalla del Quiz -->
+        <div id="quiz-screen" class="hidden">
+            <div class="card p-6 md:p-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="section-title" class="text-2xl font-bold text-teal-800"></h2>
+                    <div class="text-lg font-semibold text-gray-700">
+                        Pregunta <span id="question-number"></span> de <span id="total-questions"></span>
+                    </div>
+                </div>
+                 <div class="progress-bar-container w-full h-2.5 mb-6">
+                    <div id="progress-bar" class="progress-bar h-2.5" style="width: 0%"></div>
+                </div>
+                <p id="question-text" class="text-xl text-gray-800 mb-6 min-h-[6rem]"></p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Las opciones se generarán aquí -->
+                </div>
+                <div class="mt-8 flex justify-between items-center">
+                    <button id="back-to-menu" class="btn bg-gray-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-600">Menú</button>
+                    <button id="next-button" class="btn bg-teal-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-teal-700 hidden">Siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="results-screen" class="hidden">
+            <div class="card text-center p-8 md:p-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">¡Resultados Finales!</h2>
+                <p class="text-gray-600 text-lg mb-6" id="results-section-title"></p>
+                
+                <div id="score-circle" class="relative w-40 h-40 mx-auto mb-6 flex items-center justify-center bg-teal-50 rounded-full">
+                     <svg class="w-full h-full" viewBox="0 0 36 36">
+                        <path class="text-gray-200"
+                              d="M18 2.0845
+                                 a 15.9155 15.9155 0 0 1 0 31.831
+                                 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="3" />
+                        <path id="score-progress-circle"
+                              class="text-teal-600"
+                              stroke="currentColor"
+                              stroke-width="3"
+                              fill="none"
+                              stroke-dasharray="0, 100"
+                              stroke-linecap="round"
+                              d="M18 2.0845
+                                 a 15.9155 15.9155 0 0 1 0 31.831
+                                 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span id="score" class="absolute text-4xl font-bold text-teal-800"></span>
+                </div>
+
+                <p id="results-summary" class="text-xl text-gray-700 font-medium mb-8"></p>
+                <button id="restart-section" class="btn bg-teal-600 text-white font-bold py-3 px-8 rounded-lg mb-4 w-full md:w-auto hover:bg-teal-700">Repetir Sección</button>
+                <button id="back-to-menu-results" class="btn bg-gray-500 text-white font-bold py-3 px-8 rounded-lg w-full md:w-auto hover:bg-gray-600">Volver al Menú</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATOS DEL QUIZ ---
+        const quizData = {
+            'Clasificación de la Materia': [
+                {
+                    question: "¿Cuál de las siguientes opciones es una sustancia pura?",
+                    options: ["Una ensalada", "Agua con azúcar", "La sal de mesa (cloruro de sodio)", "El aire que respiramos"],
+                    answer: "La sal de mesa (cloruro de sodio)"
+                },
+                {
+                    question: "El agua del grifo, que lleva sales minerales disueltas, es un ejemplo de...",
+                    options: ["Sustancia pura (compuesto)", "Mezcla heterogénea", "Sustancia pura (elemento)", "Mezcla homogénea"],
+                    answer: "Mezcla homogénea"
+                },
+                {
+                    question: "Si mezclas aceite y agua, obtienes una mezcla heterogénea. ¿Por qué?",
+                    options: ["Porque el aceite se disuelve en el agua.", "Porque no se pueden distinguir sus componentes.", "Porque se pueden ver a simple vista las distintas partes (el aceite y el agua).", "Porque cambian de color."],
+                    answer: "Porque se pueden ver a simple vista las distintas partes (el aceite y el agua)."
+                },
+                {
+                    question: "El oxígeno que usamos para respirar es un ejemplo de...",
+                    options: ["Compuesto", "Mezcla heterogénea", "Elemento", "Disolución"],
+                    answer: "Elemento"
+                },
+                {
+                    question: "Una pizza es un claro ejemplo de mezcla heterogénea porque...",
+                    options: ["Todos sus ingredientes se disuelven.", "Es una sustancia pura.", "Sus ingredientes no se pueden separar.", "Puedes distinguir fácilmente el queso, el tomate, el pepperoni, etc."],
+                    answer: "Puedes distinguir fácilmente el queso, el pepperoni, etc."
+                }
+            ],
+            'Disoluciones y Solubilidad': [
+                {
+                    question: "Cuando echas cacao en polvo en la leche, ¿cuál es el soluto y cuál el disolvente?",
+                    options: ["Soluto: leche, Disolvente: cacao", "Soluto: cacao, Disolvente: leche", "Ambos son solutos", "Ambos son disolventes"],
+                    answer: "Soluto: cacao, Disolvente: leche"
+                },
+                {
+                    question: "Si echas una cucharada de sal en un vaso de agua y se disuelve por completo, tienes una disolución...",
+                    options: ["Saturada", "Diluida o Concentrada", "Sobresaturada", "Heterogénea"],
+                    answer: "Diluida o Concentrada"
+                },
+                {
+                    question: "El aire es una disolución de gases. El disolvente es el nitrógeno (el más abundante) y uno de los solutos es...",
+                    options: ["El agua", "El oxígeno", "El polvo", "El helio de los globos"],
+                    answer: "El oxígeno"
+                },
+                {
+                    question: "La 'solubilidad' se define como...",
+                    options: ["La velocidad a la que se disuelve algo.", "La cantidad máxima de soluto que se puede disolver en una cantidad de disolvente a una temperatura dada.", "El color que toma una disolución.", "La capacidad de una sustancia para mezclarse con otra."],
+                    answer: "La cantidad máxima de soluto que se puede disolver en una cantidad de disolvente a una temperatura dada."
+                },
+                {
+                    question: "Si preparas un vaso de agua con azúcar muy caliente y lo dejas enfriar, a veces se forman cristales de azúcar en el fondo. Esto ocurre porque al bajar la temperatura...",
+                    options: ["El azúcar se evapora.", "La solubilidad del azúcar en el agua disminuye.", "El agua se vuelve más densa.", "El azúcar se convierte en sal."],
+                    answer: "La solubilidad del azúcar en el agua disminuye."
+                }
+            ],
+            'Mezclas Heterogéneas': [
+                {
+                    question: "¿Qué es el 'efecto Tyndall'?",
+                    options: ["Cuando una mezcla cambia de color con la luz.", "La capacidad de una mezcla para conducir la electricidad.", "El fenómeno que hace que un rayo de luz se vea al pasar a través de un coloide.", "Cuando los componentes de una mezcla se separan por el calor."],
+                    answer: "El fenómeno que hace que un rayo de luz se vea al pasar a través de un coloide."
+                },
+                {
+                    question: "La leche y la mayonesa son ejemplos de coloides. A simple vista parecen homogéneas, pero no lo son. ¿Por qué?",
+                    options: ["Porque sus partículas son muy grandes y se ven sin microscopio.", "Porque son sustancias puras.", "Porque sus partículas de grasa son tan pequeñas que están suspendidas, pero no disueltas.", "Porque siempre se separan en fases si las dejas reposar."],
+                    answer: "Porque sus partículas de grasa son tan pequeñas que están suspendidas, pero no disueltas."
+                },
+                {
+                    question: "Un zumo de naranja con pulpa o el agua con arena son ejemplos de...",
+                    options: ["Disoluciones", "Suspensiones", "Sustancias puras", "Coloides"],
+                    answer: "Suspensiones"
+                },
+                {
+                    question: "En una suspensión, como el barro (agua con tierra), si la dejas reposar...",
+                    options: ["La tierra se disuelve completamente.", "Las partículas de tierra se quedan flotando para siempre.", "Las partículas de tierra, al ser grandes, se acaban depositando en el fondo.", "El agua se evapora al instante."],
+                    answer: "Las partículas de tierra, al ser grandes, se acaban depositando en el fondo."
+                },
+                {
+                    question: "¿Qué ejemplo describe mejor un aerosol, que es un tipo de coloide?",
+                    options: ["La gelatina (sólido en líquido)", "La niebla (líquido en gas)", "La piedra pómez (gas en sólido)", "La mantequilla (líquido en sólido)"],
+                    answer: "La niebla (líquido en gas)"
+                }
+            ],
+            'Test Final': [
+                { question: "El bronce es una aleación de cobre y estaño. ¿Qué tipo de materia es?", options: ["Compuesto", "Mezcla heterogénea", "Elemento", "Disolución (mezcla homogénea)"], answer: "Disolución (mezcla homogénea)" },
+                { question: "Si abres un refresco con gas, las burbujas que salen son dióxido de carbono que estaba disuelto. Es una disolución de...", options: ["Gas en líquido", "Líquido en gas", "Sólido en gas", "Gas en gas"], answer: "Gas en líquido" },
+                { question: "Una sopa de fideos es un ejemplo de...", options: ["Sustancia pura", "Mezcla homogénea", "Coloide", "Mezcla heterogénea"], answer: "Mezcla heterogénea" },
+                { question: "Si quieres disolver más azúcar en agua, un truco es calentarla. Esto funciona porque generalmente la solubilidad de los sólidos...", options: ["Disminuye al aumentar la temperatura.", "Aumenta al aumentar la temperatura.", "No cambia con la temperatura.", "Solo cambia con la presión."], answer: "Aumenta al aumentar la temperatura." },
+                { question: "¿Cuál de estas mezclas NO mostraría el efecto Tyndall?", options: ["Gelatina", "Niebla", "Agua con sal bien disuelta", "Mayonesa"], answer: "Agua con sal bien disuelta" },
+                { question: "El granito es una roca donde se ven distintos minerales (cuarzo, feldespato, mica). Por lo tanto, es...", options: ["Un elemento", "Una mezcla heterogénea", "Un compuesto", "Una mezcla homogénea"], answer: "Una mezcla heterogénea" },
+                { question: "En una disolución 'saturada'...", options: ["Aún se puede disolver mucho más soluto.", "No se ha disuelto nada de soluto.", "Se ha disuelto la máxima cantidad posible de soluto a esa temperatura.", "El soluto se ve flotando."], answer: "Se ha disuelto la máxima cantidad posible de soluto a esa temperatura." },
+                { question: "El humo es un tipo de coloide formado por...", options: ["Partículas sólidas pequeñas en un gas.", "Gotas de líquido en un gas.", "Burbujas de gas en un líquido.", "Partículas sólidas en un líquido."], answer: "Partículas sólidas pequeñas en un gas." },
+                { question: "La diferencia principal entre un coloide y una suspensión es...", options: ["El color de la mezcla.", "El tamaño de las partículas del soluto/fase dispersa.", "Si conducen o no la electricidad.", "Si son líquidos o sólidos."], answer: "El tamaño de las partículas del soluto/fase dispersa." },
+                { question: "¿Cuál de los siguientes es un compuesto?", options: ["El hierro (Fe)", "El aire", "El agua (H₂O)", "El zumo de limón"], answer: "El agua (H₂O)" }
+            ]
+        };
+
+        // --- ELEMENTOS DEL DOM ---
+        const startScreen = document.getElementById('start-screen');
+        const sectionButtonsContainer = document.getElementById('section-buttons');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        
+        const sectionTitle = document.getElementById('section-title');
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const backToMenuButton = document.getElementById('back-to-menu');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const scoreEl = document.getElementById('score');
+        const resultsSummary = document.getElementById('results-summary');
+        const restartSectionButton = document.getElementById('restart-section');
+        const backToMenuResultsButton = document.getElementById('back-to-menu-results');
+        const resultsSectionTitle = document.getElementById('results-section-title');
+        const scoreProgressCircle = document.getElementById('score-progress-circle');
+
+
+        // --- ESTADO DEL QUIZ ---
+        let currentSectionKey = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+
+        // --- FUNCIONES ---
+        
+        function init() {
+            // Limpiar botones anteriores por si acaso
+            sectionButtonsContainer.innerHTML = '';
+            
+            const sectionOrder = Object.keys(quizData);
+            
+            sectionOrder.forEach(key => {
+                 if (quizData[key]) {
+                    const button = document.createElement('button');
+                    button.textContent = key;
+                    if (key === 'Test Final') {
+                         button.className = 'btn w-full text-lg bg-red-600 text-white font-bold p-4 rounded-lg hover:bg-red-700 md:col-span-2';
+                    } else {
+                         button.className = 'btn w-full text-lg bg-teal-600 text-white font-semibold p-4 rounded-lg hover:bg-teal-700';
+                    }
+                    button.onclick = () => startQuiz(key);
+                    sectionButtonsContainer.appendChild(button);
+                 }
+            });
+
+            // Listeners
+            nextButton.addEventListener('click', nextQuestion);
+            backToMenuButton.addEventListener('click', showStartScreen);
+            backToMenuResultsButton.addEventListener('click', showStartScreen);
+            restartSectionButton.addEventListener('click', () => startQuiz(currentSectionKey));
+        }
+        
+        function startQuiz(sectionKey) {
+            currentSectionKey = sectionKey;
+            questions = quizData[sectionKey];
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            startScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            sectionTitle.textContent = sectionKey;
+            totalQuestionsEl.textContent = questions.length;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            questionTextEl.innerHTML = currentQuestion.question;
+
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.className = 'option-btn text-left p-4 rounded-lg w-full';
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.classList.add('hidden');
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const correct = selectedButton.textContent === questions[currentQuestionIndex].answer;
+            
+            if (correct) {
+                score++;
+            }
+            
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true; // Disable all options
+                if (button.textContent === questions[currentQuestionIndex].answer) {
+                    button.classList.add('correct');
+                } else if (button === selectedButton) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (questions.length > currentQuestionIndex + 1) {
+                nextButton.classList.remove('hidden');
+            } else {
+                 setTimeout(showResults, 1000);
+            }
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+        
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const scorePercent = Math.round((score / questions.length) * 100);
+            scoreEl.textContent = `${scorePercent}%`;
+            resultsSummary.textContent = `Has acertado ${score} de ${questions.length} preguntas.`;
+            resultsSectionTitle.textContent = `Sección: ${currentSectionKey}`;
+            
+            const circumference = 100;
+            scoreProgressCircle.style.strokeDasharray = `${scorePercent}, ${circumference}`;
+        }
+        
+        function showStartScreen() {
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        init();
+    </script>
+</body>
+</html>
